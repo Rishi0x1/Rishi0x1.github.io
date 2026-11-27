@@ -1,0 +1,428 @@
+/* ==========================================================================
+   sections.css — one block per section, in page order.
+   ========================================================================== */
+
+/* ==========================================================================
+   HERO — headline on the left, the terminal on the right, drawn on a
+   technical drawing grid (fine lines every 32px, heavier lines every 128px).
+   ========================================================================== */
+.hero {
+  position: relative;
+  padding-block: clamp(3rem, 2rem + 5vw, 6.5rem) var(--space-4);
+  border-bottom: 1px solid var(--rule-strong);
+}
+/* Engineering-notebook grid behind the hero. It is masked so it only shows
+   on the right half (behind the terminal) and fades out toward the bottom:
+   no grid lines ever run through the headline or the paragraph. Two mask
+   layers are intersected: a left-to-right fade and a top-to-bottom fade. */
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule-strong) 1px, transparent 1px),
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+  --text-free: linear-gradient(90deg, transparent 0%, transparent 44%, #000 62%);
+  -webkit-mask-image: var(--text-free), linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: var(--text-free), linear-gradient(180deg, #000 55%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.hero { isolation: isolate; }
+/* Single column (tablets and phones): text spans the full width, so the grid
+   only appears faintly in the top-right corner, away from the paragraph. */
+@media (max-width: 900px) {
+  .hero::before {
+    -webkit-mask-image: radial-gradient(circle 150px at 100% 0%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(circle 150px at 100% 0%, #000 0%, transparent 100%);
+    -webkit-mask-composite: source-over; mask-composite: add;
+  }
+  .hero::after { display: none; } /* no cursor glow over full-width text */
+}
+
+/* Cursor spotlight (components/spotlight.js): a brighter copy of the grid,
+   visible only in a soft circle around the mouse. */
+.hero::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  /* The glow follows the mouse but, like the grid, stays out of the text column. */
+  -webkit-mask-image: radial-gradient(circle 190px at var(--mx, -500px) var(--my, -500px), #000 0%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, transparent 44%, #000 62%);
+  mask-image: radial-gradient(circle 190px at var(--mx, -500px) var(--my, -500px), #000 0%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, transparent 44%, #000 62%);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.hero.is-lit::after { opacity: 1; }
+
+.hero__grid {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem); align-items: center;
+}
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, 0.9rem + 4.2vw, 4.8rem);
+  font-weight: 700; line-height: 1; letter-spacing: -0.01em;
+}
+.hero__hello { font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; color: var(--muted); font-size: 0.5em; margin-bottom: 0.15em; }
+
+/* Each line sits in a mask and rises in once, on load. */
+.line { display: block; overflow: clip; overflow-clip-margin: 0.12em; padding-bottom: 0.05em; }
+.line > span { display: inline-block; transform: translateY(105%); transition: transform 0.9s var(--ease-out); }
+.is-loaded .line > span { transform: none; }
+.is-loaded .line:nth-child(2) > span { transition-delay: 0.08s; }
+.hero__title .caret { animation-delay: 1s; }
+
+/* Name decrypt (components/decrypt.js): while a letter is still "encrypted"
+   it shows as a dim monospace glyph, then snaps into the real letter. */
+.decrypt__char { display: inline-block; text-align: center; }
+.decrypt__char.is-scrambling {
+  font-family: var(--font-mono); font-weight: 500; font-size: 0.82em;
+  color: var(--accent);
+}
+
+/* Role: a bracketed technical label (HUD corners) instead of a pill. */
+.hero__role {
+  margin-top: var(--space-3);
+  font-family: var(--font-mono); font-size: var(--text-small); color: var(--fg);
+  display: inline-block; padding: 0.4rem 0.8rem;
+  background:
+    linear-gradient(var(--accent), var(--accent)) top left / 8px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top left / 1.5px 8px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 8px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) top right / 1.5px 8px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 8px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom left / 1.5px 8px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 8px 1.5px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) bottom right / 1.5px 8px no-repeat;
+}
+/* Intro paragraph: a touch brighter than the usual secondary grey, so it
+   reads clearly without competing with the name. */
+.hero__intro {
+  margin-top: var(--space-3); max-width: 48ch;
+  font-size: var(--text-lead); line-height: 1.6;
+  color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+}
+
+.hero__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-5); padding-top: var(--space-2);
+  border-top: 1px dashed var(--rule-strong);
+  font-family: var(--font-mono); font-size: var(--text-label); color: var(--muted);
+}
+.hero__meta b { color: var(--fg); font-weight: 500; }
+@media (max-width: 900px) {
+  .hero__grid { grid-template-columns: 1fr; }
+}
+
+/* --------------------------------------------------------------------------
+   Terminal — a raised panel with an offset "projection" outline
+   (a second frame drawn down-right, like a drafting projection).
+   -------------------------------------------------------------------------- */
+.terminal {
+  border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 10px 10px 0 -1px var(--bg), 10px 10px 0 0 var(--rule-strong);
+  font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.6;
+  display: flex; flex-direction: column;
+  height: clamp(22rem, 46vh, 28rem);
+  margin-right: 10px; /* room for the shadow on narrow screens */
+  opacity: 0; transform: translateY(14px);
+  transition: opacity 0.6s ease 0.3s, transform 0.9s var(--ease-out) 0.3s;
+}
+.is-loaded .terminal { opacity: 1; transform: none; }
+.terminal__bar {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--rule-strong);
+}
+.terminal__bar i { width: 10px; height: 10px; border: 1.5px solid var(--rule-strong); border-radius: 50%; }
+.terminal__bar i:first-child { background: var(--accent); border-color: var(--accent); }
+.terminal__title { margin-left: auto; margin-right: auto; padding-right: 3rem; font-size: var(--text-label); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terminal__body { flex: 1; overflow-y: auto; padding: 0.9rem 1rem; cursor: text; overscroll-behavior: contain; border-radius: 0 0 9px 9px; }
+.terminal__out p { white-space: pre-wrap; word-break: break-word; }
+.terminal__out .cmd::before, .terminal__prompt::before { content: '$ '; color: var(--accent); }
+.terminal__out .dim { color: var(--muted); }
+.terminal__out a { text-decoration: underline; }
+.terminal__form { display: flex; align-items: baseline; }
+.terminal__prompt { flex-shrink: 0; }
+.terminal__input {
+  flex: 1; min-width: 0; min-height: 28px; border: 0; background: none; outline: none; padding: 0;
+  font-family: inherit; font-size: inherit; caret-color: var(--accent);
+}
+.terminal__body:has(.terminal__input:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+/* iOS zooms into inputs smaller than 16px; keep it at 16px on touch screens. */
+@media (pointer: coarse) {
+  .terminal__input { font-size: 16px; }
+  /* A full 44px-tall line to tap on phones (the prompt line is the only place that opens the keyboard). */
+  .terminal__form { min-height: 44px; align-items: center; }
+  .terminal__input { align-self: stretch; }
+}
+
+/* ==========================================================================
+   SKILLS — "file" tiles, slightly wider than tall (about 1.3 : 1), in rows of
+   five with generous gaps; a swipeable strip on phones.
+   • Pop in one after another when the section scrolls into view.
+   • Each tile is framed by HUD corner brackets on a faint outline.
+   • On hover the brackets and icon turn amber, the tile lifts, and its
+     projection outline appears (like the terminal's).
+   ========================================================================== */
+.skills__grid {
+  display: grid; gap: clamp(0.9rem, 2.2vw, 1.9rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.skill {
+  position: relative; aspect-ratio: 1.3 / 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+  padding: 0.75rem 0.5rem; text-align: center;
+  --hud: var(--fg);
+  border: 1px solid var(--rule);
+  background:
+    linear-gradient(var(--hud), var(--hud)) top left / 12px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top left / 2px 12px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top right / 12px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) top right / 2px 12px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 12px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom left / 2px 12px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 12px 2px no-repeat,
+    linear-gradient(var(--hud), var(--hud)) bottom right / 2px 12px no-repeat,
+    var(--panel);
+  box-shadow: 0 0 0 -1px var(--bg), 0 0 0 0 transparent;
+  transition: color 220ms ease, border-color 220ms ease,
+    transform 380ms var(--ease-out), box-shadow 380ms var(--ease-out);
+}
+.skill svg { width: clamp(28px, 3vw, 42px); height: auto; aspect-ratio: 1; margin-bottom: 0.5rem; transition: transform 450ms var(--ease-out); }
+.skill__name { font-family: var(--font-display); font-weight: 600; font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.08rem); line-height: 1.2; }
+.skill__file { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Pop-in, staggered by each tile's --i. */
+.skills__grid .skill { opacity: 0; transform: translateY(14px) scale(0.92); }
+.skills__grid.is-in .skill {
+  opacity: 1; transform: none;
+  transition: opacity 0.5s ease calc(var(--i) * 55ms), transform 0.6s var(--ease-out) calc(var(--i) * 55ms),
+    color 220ms ease, border-color 220ms ease, box-shadow 380ms var(--ease-out);
+}
+@media (hover: hover) {
+  .skills__grid.is-in .skill:hover {
+    --hud: var(--accent);
+    border-color: var(--rule-strong);
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 -1px var(--bg), 8px 8px 0 0 var(--rule-strong);
+    transition-delay: 0s;
+  }
+  .skill:hover svg { color: var(--accent); transform: scale(1.12) rotate(-8deg); }
+}
+
+/* ==========================================================================
+   ABOUT — a slightly raised panel.
+   ========================================================================== */
+.about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); }
+/* The about paragraph: calm, readable size with a thin rule on the left;
+   only the name is bold so it anchors the sentence. */
+.about__text p.about__lead {
+  font-size: clamp(1.02rem, 0.94rem + 0.4vw, 1.22rem); font-weight: 400;
+  line-height: 1.7; letter-spacing: -0.005em; max-width: 46ch;
+  padding-left: 1.25rem; border-left: 2px solid var(--accent);
+  color: color-mix(in srgb, var(--fg) 85%, var(--panel));
+}
+.about__lead strong { font-weight: 600; color: var(--fg); }
+.about__text p + p { margin-top: var(--space-2); }
+.about__text p { font-size: var(--text-lead); line-height: 1.55; max-width: 44ch; }
+/* "Where my time goes": a little process monitor. Each interest is a running
+   process with a pulsing status light; rows print in one by one like terminal
+   output when the panel scrolls into view, and light up on hover. */
+.now {
+  border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden; font-family: var(--font-mono);
+  container-type: inline-size; /* rows adapt to the panel's own width */
+}
+/* When the panel is narrow, drop the PATH column so names never wrap awkwardly. */
+@container (max-width: 560px) {
+  .now__head, .now__row { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .now__path, .now__head span:last-child { display: none; }
+}
+.now__bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 0.75rem 1rem; font-size: var(--text-label);
+  border-bottom: 1px solid var(--rule-strong);
+  background: var(--panel);
+}
+.now__cmd::before { content: '$ '; color: var(--accent); }
+.now__comment { color: var(--muted); }
+.now__head, .now__row {
+  display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: center; gap: 1rem;
+  padding: 0.85rem 1rem;
+}
+.now__head { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; padding-block: 0.6rem; }
+.now__row {
+  border-top: 1px dashed var(--rule-strong);
+  opacity: 0; transform: translateX(-10px);
+  transition: opacity 0.5s ease, transform 0.6s var(--ease-out), background-color var(--dur-fast), color var(--dur-fast);
+  transition-delay: calc(var(--i) * 140ms + 150ms), calc(var(--i) * 140ms + 150ms), 0s, 0s;
+}
+.now.is-in .now__row { opacity: 1; transform: none; }
+@media (hover: hover) { .now__row:hover { background: var(--panel); transition-delay: 0s; } }
+.now__state { display: inline-flex; align-items: center; gap: 0.55rem; font-size: var(--text-label); }
+.now__state i {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent); color: var(--accent);
+  animation: pulse 2.4s ease-out infinite; animation-delay: calc(var(--i) * 0.4s);
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+.now__name { font-family: var(--font-sans); font-weight: 600; font-size: 1rem; }
+.now__path { font-size: var(--text-label); color: var(--muted); transition: transform var(--dur-base) var(--ease-out); }
+@media (hover: hover) { .now__row:hover .now__path { color: var(--accent); transform: translateX(-4px); } }
+@media (max-width: 480px) {
+  .now__head, .now__row { grid-template-columns: auto minmax(0, 1fr); }
+  .now__path, .now__head span:last-child { display: none; }
+  .now__state { gap: 0; }
+  .now__state-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 820px) { .about__grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   EXPERIENCE — one card per role: a monogram badge, the role @ organisation,
+   and the dates. A current role gets a pulsing "Current" pill.
+   ========================================================================== */
+.xp { display: grid; gap: var(--space-2); }
+.xp__item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 1.5rem; align-items: center;
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: 8px 8px 0 -1px var(--bg), 8px 8px 0 0 var(--rule);
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+@media (hover: hover) { .xp__item:hover { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 -1px var(--bg), 11px 11px 0 0 var(--rule-strong); } }
+.xp__badge {
+  width: 60px; height: 60px; display: grid; place-items: center;
+  background: var(--fg); color: var(--bg); border-radius: 50%;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.3rem;
+}
+/* Logo badge: the logo sits on a white disc in both themes (logos are made for white). */
+.xp__badge--logo { background: #fff; border: 1px solid var(--rule-strong); overflow: hidden; }
+.xp__badge--logo img { width: 74%; height: 74%; object-fit: contain; }
+.xp__title { font-family: var(--font-display); font-size: var(--text-h3); font-weight: 600; line-height: 1.25; }
+.xp__at { font-family: var(--font-mono); font-weight: 400; color: var(--accent); }
+.xp__meta { color: var(--muted); font-size: var(--text-small); margin-top: 0.2rem; }
+.xp__text { color: var(--muted); margin-top: 0.6rem; max-width: 62ch; }
+.xp__date {
+  display: grid; justify-items: end; gap: 0.45rem;
+  font-family: var(--font-mono); font-size: var(--text-small); white-space: nowrap;
+}
+.xp__now {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.2rem 0.6rem; border: 1px solid var(--accent); border-radius: 999px; font-size: 0.75rem; color: var(--accent);
+}
+.xp__now i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 2.4s ease-out infinite; }
+@media (max-width: 640px) {
+  .xp__item { grid-template-columns: auto minmax(0, 1fr); }
+  .xp__date { grid-column: 1 / -1; justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; gap: 0.75rem; }
+  .xp__badge { width: 48px; height: 48px; font-size: 1.1rem; }
+}
+
+/* ==========================================================================
+   SOCIALS — square buttons in the hero: outlined panels that fill with amber
+   on hover and show a small label (data-tip) above the square.
+   ========================================================================== */
+.socials { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: var(--space-4); }
+.social-sq {
+  position: relative;
+  width: 54px; height: 54px; display: grid; place-items: center;
+  background: var(--panel); color: var(--fg);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius);
+  transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-base) var(--ease-out);
+}
+.social-sq svg { width: 24px; height: 24px; }
+@media (hover: hover) { .social-sq:hover, .social-sq:focus-visible { background: var(--accent); border-color: var(--accent); color: var(--on-accent); transform: translateY(-3px); } }
+.social-sq:active { transform: translateY(0); }
+.social-sq::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 8px); left: 50%;
+  padding: 0.25rem 0.5rem; border-radius: 4px; white-space: nowrap; pointer-events: none;
+  background: var(--accent); color: var(--on-accent); font-family: var(--font-mono); font-size: 0.72rem;
+  opacity: 0; transform: translate(-50%, 4px);
+  transition: opacity var(--dur-fast), transform var(--dur-fast);
+}
+@media (hover: hover) { .social-sq:hover::after, .social-sq:focus-visible::after { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ==========================================================================
+   PHONES (600px and narrower). Everything phone-specific lives here, so it's
+   easy to find: tighter spacing, a swipeable skills strip, a shorter terminal and
+   touch feedback in place of hover.
+   ========================================================================== */
+@media (max-width: 600px) {
+  /* Spacing: desktop gaps are far too tall on a phone. */
+  .section { padding-block: 3.75rem; }
+  .heading { margin-bottom: 1.75rem; }
+  .hero { padding-block: 2.25rem 1.75rem; }
+  .hero__grid { gap: 2.75rem; }
+
+  /* Hero text */
+  .hero__title { font-size: clamp(2.1rem, 10.5vw, 2.8rem); }
+  .hero__role { font-size: 0.75rem; padding: 0.3rem 0.65rem; margin-top: 1.1rem; }
+  .hero__intro { font-size: 0.98rem; line-height: 1.6; margin-top: 1.1rem; }
+
+  /* Socials: one even row across the full width, big thumb-sized targets. */
+  .socials { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.75rem; }
+  .social-sq { width: 100%; height: 52px; } /* 100%: the Gmail <button> doesn't stretch by itself */
+
+  /* Terminal: shorter, smaller shadow so it doesn't hit the screen edge. */
+  .terminal { height: 17.5rem; font-size: 0.8rem; box-shadow: 6px 6px 0 -1px var(--bg), 6px 6px 0 0 var(--rule-strong); margin-right: 6px; }
+  .terminal__body { padding: 0.75rem 0.85rem; }
+  .terminal__title { padding-right: 1.5rem; }
+
+  .hero__meta { margin-top: 2.25rem; gap: 0.4rem 1.5rem; }
+
+  /* Skills: the square tiles become one swipeable strip that snaps tile by
+     tile, bleeding to the screen edges, with a soft fade on the right as a
+     hint that there's more. Keeps the section short. */
+  .skills__grid {
+    display: flex; gap: 0.65rem;
+    overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 14px;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .skills__grid::-webkit-scrollbar { display: none; }
+  .skills__grid.is-end { -webkit-mask-image: none; mask-image: none; }
+  .skills__grid .skill { flex: 0 0 8.25rem; scroll-snap-align: start; }
+  .skill svg { width: 28px; }
+  .skill__name { font-size: 0.85rem; }
+
+  /* About */
+  .about__text p.about__lead { font-size: 0.98rem; padding-left: 1rem; }
+  .about__grid { gap: 2rem; }
+
+  /* Experience */
+  .xp__item { padding: 1.1rem; gap: 0.4rem 0.9rem; box-shadow: 5px 5px 0 color-mix(in srgb, var(--fg) 14%, transparent); }
+  .xp__title { font-size: 1.04rem; }
+  .xp__date { margin-top: 0.4rem; font-size: 0.8rem; }
+
+  /* Footer: stacked and centred */
+  .site-footer .container { justify-content: center; text-align: center; flex-direction: column; gap: 0.25rem; }
+}
+
+/* Touch screens: a quick press-down instead of hover, and no grey tap flash. */
+@media (hover: none) {
+  a, button, .skill, .now__row { -webkit-tap-highlight-color: transparent; }
+  .social-sq:active, .icon-btn:active, .btn:active { transform: scale(0.94); }
+  .skill:active { --hud: var(--accent); border-color: var(--rule-strong); }
+  .skill:active svg { color: var(--accent); }
+  .now__row:active { background: var(--panel); }
+}
+a, button { touch-action: manipulation; }
+
+/* ==========================================================================
+   Reduced motion: show everything in its final state.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
+}

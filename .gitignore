@@ -1,0 +1,13 @@
+# Installed packages and build output (GitHub rebuilds these itself)
+node_modules
+dist
+
+# Local-only tool settings (Claude Code skills and preview config)
+.agents
+.claude
+skills-lock.json
+
+# System and log files
+.DS_Store
+Thumbs.db
+*.log

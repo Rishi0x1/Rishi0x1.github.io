@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rishi Kumar Sah | Portfolio</title>
+    <meta name="description" content="Portfolio of Rishi Kumar Sah: full stack development and cybersecurity, bug bounty hunting, CTFs and open-source." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#f4f4f2" />
+    <script>
+      // Set the theme before anything paints, so there is no light/dark flash.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {} // blocked in some private modes
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        // Match the browser's address-bar colour (mobile) to the theme from the start.
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#17181b' : '#f4f4f2';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header"></header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-label="Introduction"></section>
+      <section class="section skills" id="skills" aria-labelledby="skills-title"></section>
+      <section class="section about band-invert" id="about" aria-labelledby="about-title"></section>
+      <section class="section experience" id="experience" aria-labelledby="experience-title"></section>
+    </main>
+
+    <footer class="site-footer"></footer>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+
+    <noscript>
+      <p style="padding: 2rem">This portfolio needs JavaScript. Find Rishi on
+        <a href="https://github.com/Rishi0x1">GitHub</a> or <a href="https://www.linkedin.com/in/rishi0x1/">LinkedIn</a>.</p>
+    </noscript>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
