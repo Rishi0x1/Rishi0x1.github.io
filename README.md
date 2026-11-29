@@ -1,6 +1,6 @@
 # Rishi Kumar Sah — Portfolio
 
-**Live:** https://rishi0x1.github.io/portfolio/
+**Live:** https://rishi0x1.github.io/
 
 ![Portfolio preview](public/preview.gif)
 
