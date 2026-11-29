@@ -17,18 +17,6 @@ npm run build    # makes the final site in /dist
 npm run preview  # serves /dist so you can check the final build
 ```
 
-## Update your content
-
-**Everything you write lives in [`src/data.js`](src/data.js).** Edit that one file; you never need to touch
-the rest. Search it for `TODO` to find what's still missing:
-
-- `email`: the mail button in the hero copies it, and the terminal's `contact` command shows it.
-- `links`: your socials, shown as square buttons in the hero. `icon` must match a name in `brandIcons` (icons.js).
-- `resume`: put `resume.pdf` in `/public`, then set `resume: 'resume.pdf'`. A Resume button appears in the header.
-- `location`: shown under the hero and in the footer.
-- `intro`: the paragraph under your name.
-- `skills`: each skill needs an `icon` name that exists in `src/components/icons.js` (`skillIcons`),
-  and a `file` name shown on its tile.
 
 ## How the code is organised
 
