@@ -67,22 +67,3 @@ src/
 - **Accessibility**: with "reduce motion" on in your OS, the intro and reveals show their final state at once.
   Keyboard focus is always visible, and every button and link is at least 44px tall.
 
-## Publish on GitHub Pages (free)
-
-1. Create a repository on GitHub, e.g. `portfolio` (or `Rishi0x1.github.io` to make it your main address).
-2. Push this folder to its `main` branch:
-   ```bash
-   git init
-   git add .
-   git commit -m "Portfolio"
-   git branch -M main
-   git remote add origin https://github.com/Rishi0x1/portfolio.git
-   git push -u origin main
-   ```
-3. On GitHub: **Settings → Pages → Source: GitHub Actions**.
-4. Every push to `main` now rebuilds the site (see `.github/workflows/deploy.yml`). It appears at
-   `https://rishi0x1.github.io/portfolio/`, or `https://rishi0x1.github.io/` for the special repo name.
-
-## Credits
-
-Fonts: Chakra Petch, Barlow and IBM Plex Mono (SIL Open Font License), bundled via Fontsource.
