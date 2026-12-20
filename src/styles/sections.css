@@ -159,6 +159,11 @@
   /* A full 44px-tall line to tap on phones (the prompt line is the only place that opens the keyboard). */
   .terminal__form { min-height: 44px; align-items: center; }
   .terminal__input { align-self: stretch; }
+  /* Touch screens: the terminal is NOT a scroll box. A swipe that starts on it
+     must scroll the page; a small inner scroll area "traps" the finger. So the
+     terminal grows to fit its output instead (`clear` empties it again). */
+  .terminal { height: auto !important; min-height: 15rem; }
+  .terminal__body { overflow: visible; overscroll-behavior: auto; touch-action: pan-y; }
 }
 
 /* ==========================================================================
